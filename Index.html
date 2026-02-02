@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Amelya</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Lora:ital@1&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 40px; 
+            min-height: 100vh;
+            font-family: 'Lora', serif;
+            overflow-x: hidden;
+            overflow-y: auto; 
+            position: relative;
+        }
+
+        #contenedor-corazones {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 999; pointer-events: none; 
+        }
+
+        .contenedor-principal {
+            text-align: center;
+            max-width: 90%;
+            width: 100%;
+            transition: opacity 1.5s ease;
+            position: relative;
+            z-index: 10;
+            padding-bottom: 50px;
+        }
+
+        .grid-imagenes {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: nowrap;
+        }
+
+        .imagen-animada {
+            max-width: 300px;
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .visible { opacity: 1; }
+
+        .texto-elegante {
+            margin-top: 25px;
+            font-size: 1.5rem;
+            color: #4a4a4a;
+            font-family: 'Dancing Script', cursive;
+            line-height: 1.6;
+            text-align: center; /* Centrado general */
+            min-height: 4em;
+            padding: 0 25px;
+            transition: opacity 1s ease;
+            word-wrap: break-word;
+            white-space: pre-line;
+            display: inline-block;
+            max-width: 800px;
+        }
+
+        /* --- Título Final con animación de abajo arriba --- */
+        .titulo-final {
+            font-family: 'Dancing Script', cursive;
+            color: #c06c84;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            display: block;
+            opacity: 0;
+            transform: translateY(40px);
+            animation: subirTitulo 2.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes subirTitulo {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- ESTILOS DE LA DEDICATORIA INICIAL --- */
+        .titulo-dedicatoria { 
+            font-size: 1.6rem; 
+            color: #555; 
+            margin-top: 25px; 
+            opacity: 0; 
+            animation: aparecerSuave 2.5s ease-out 1.2s forwards; 
+            padding: 0 10px;
+            line-height: 1.4;
+        }
+
+        .nombre-elegante { 
+            font-family: 'Dancing Script', cursive; 
+            color: #c06c84; 
+            font-size: 2.5rem; 
+            display: block; 
+            margin-top: 10px;
+            font-weight: 700;
+        }
+
+        .boton-mensaje { 
+            display: inline-block; 
+            margin-top: 50px; 
+            padding: 12px 35px; 
+            background: transparent; 
+            border: 1px solid #c06c84; 
+            color: #c06c84; 
+            font-family: 'Dancing Script', cursive; 
+            font-size: 1.4rem; 
+            text-decoration: none; 
+            border-radius: 50px; 
+            cursor: pointer; 
+            opacity: 0; 
+            animation: aparecerSuave 1.5s ease-out 3.5s forwards; 
+            transition: all 0.3s ease;
+        }
+
+        .boton-mensaje:hover { background-color: #c06c84; color: white; }
+
+        @keyframes caer { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.8; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+        @keyframes aparecerSuave { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .ocultar { opacity: 0 !important; pointer-events: none; }
+        .remover { display: none !important; }
+        .corazon { position: absolute; top: -10%; animation: caer linear forwards; }
+    </style>
+</head>
+<body>
+
+    <audio id="musicaFondo" loop>
+        <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="contenedor-corazones"></div>
+
+    <div id="pantalla1" class="contenedor-principal">
+        <img src="nobita_shizuka.png" alt="Recuerdo" class="imagen-animada visible" style="animation: aparecerSuave 2s forwards; max-width: 320px;">
+        <h1 class="titulo-dedicatoria">Con gratitud por lo que fue, <br><span class="nombre-elegante">Para Amelya</span></h1>
+        <a href="javascript:void(0)" class="boton-mensaje" onclick="iniciarSecuencia()">Abrir mensaje</a>
+    </div>
+
+    <div id="contenedor-dinamico" class="contenedor-principal" style="display: none;">
+        <div id="wrapper-fotos" class="grid-imagenes"></div>
+        <p id="texto-escritura" class="texto-elegante"></p>
+    </div>
+
+    <script>
+        const datos = [
+            { img: ["1.png"], texto: "Gracias por detenerte a mirarme de verdad. Haberme sentido visto por ti es un regalo que valoro más de lo que imaginas." },
+            { img: ["2.png"], texto: "Gracias por obsequiarme esa imagen tuya, sin velos ni artificios; con esa naturalidad radiante que solo florece cuando existe la confianza verdadera." },
+            { img: ["3.png"], texto: "Mi corazón atesora el instante en que decidiste abrir el tuyo, permitiéndome habitar tu vida sin miedos. Guardo con inmensa ternura esos diez meses que caminamos juntos; son una huella que siempre llevaré conmigo." },
+            { img: ["7.png", "9.png"], texto: "Gracias por tu paciencia infinita y por elegir quedarte cuando el camino se volvía difuso. Por aceptarme incluso en esos silencios donde yo no encontraba palabras para explicarme. En esa vulnerabilidad también me amaste, y esa certeza vivirá siempre en mí." },
+            { img: ["12.png", "6.png"], texto: "Gracias por el regalo invaluable de tu tiempo, por elegir compartirlo conmigo incluso cuando el mundo te exigía estar en mil lugares más. Gracias por tu entereza, por aceptarme sin condiciones y por la valentía de quedarte. Esos instantes fueron la forma más pura de amor, y vivirán en mi memoria eternamente." },
+            { 
+                titulo: "Entre lo Que Fuimos y lo Que Podemos Ser",
+                texto: "No te escribo para justificarme,\nte escribo para hacerme responsable.\nDudé de ti,\ny al hacerlo te herí.\nPermití que mis miedos y mis inseguridades\npesaran más que la confianza que merecías.\nSé que eso dolió, y lo siento de verdad.\nAun así, hubo algo real entre nosotros.\nMomentos en los que me aceptaste tal como era,\nen los que me regalaste tu tiempo incluso estando ocupada,\nen los que compartimos la vida sin miedos.\nNada de eso fue mentira, y nada de eso lo olvido.\nHoy entiendo mejor lo que perdí\ny lo que debí cuidar.\nNo escribo desde la urgencia,\nescribo desde el aprendizaje.\nSi en tu corazón aún existe un espacio para sanar,\nme gustaría intentarlo otra vez,\nretomar lo que dejamos,\nno desde el error,\nsino desde lo que ahora sé y estoy dispuesto a cambiar.\nY si no…\ngracias igual, por todo lo que fue.\nPero si sí, aquí estoy,\nsin miedos, sin barreras,\ncon el corazón abierto.",
+                img: []
+            }
+        ];
+
+        let pasoActual = 0;
+
+        function iniciarSecuencia() {
+            const musica = document.getElementById('musicaFondo');
+            musica.play().catch(e => console.log("Audio waiting for user"));
+            document.getElementById('pantalla1').classList.add('ocultar');
+            setInterval(crearCorazon, 300);
+            setTimeout(() => {
+                document.getElementById('pantalla1').classList.add('remover');
+                document.getElementById('contenedor-dinamico').style.display = 'block';
+                mostrarPaso();
+            }, 1500);
+        }
+
+        function mostrarPaso() {
+            const wrapper = document.getElementById('wrapper-fotos');
+            const txtElement = document.getElementById('texto-escritura');
+            const item = datos[pasoActual];
+            
+            wrapper.innerHTML = "";
+            txtElement.innerHTML = "";
+            txtElement.style.opacity = "1";
+
+            if (item.titulo) {
+                const h2 = document.createElement('h2');
+                h2.className = 'titulo-final';
+                h2.innerText = item.titulo;
+                wrapper.appendChild(h2);
+            }
+
+            item.img.forEach((src, index) => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.className = 'imagen-animada';
+                img.style.maxWidth = item.img.length > 1 ? "42%" : "300px";
+                wrapper.appendChild(img);
+                setTimeout(() => img.classList.add('visible'), 800 * (index + 1));
+            });
+
+            // Lógica de tiempo: Si hay título, el texto espera 2.5s adicionales
+            let delayEscritura = item.img.length > 0 ? item.img.length * 1000 : 500;
+            if(item.titulo) delayEscritura = 2500; 
+
+            // Velocidad lenta para la carta final (80ms por letra)
+            let velocidad = (pasoActual === datos.length - 1) ? 80 : 45;
+
+            setTimeout(() => {
+                escribirTexto(item.texto, txtElement, velocidad, () => {
+                    setTimeout(() => {
+                        if (pasoActual < datos.length - 1) {
+                            document.getElementById('contenedor-dinamico').style.opacity = "0";
+                            setTimeout(() => {
+                                pasoActual++;
+                                document.getElementById('contenedor-dinamico').style.opacity = "1";
+                                mostrarPaso();
+                                window.scrollTo({top: 0, behavior: 'smooth'});
+                            }, 2000);
+                        }
+                    }, 5000); 
+                });
+            }, delayEscritura);
+        }
+
+        function escribirTexto(mensaje, elemento, velocidad, callback) {
+            let i = 0;
+            function escribir() {
+                if (i < mensaje.length) {
+                    elemento.innerHTML += mensaje.charAt(i);
+                    i++;
+                    setTimeout(escribir, velocidad);
+                } else { if (callback) callback(); }
+            }
+            escribir();
+        }
+
+        function crearCorazon() {
+            const contenedor = document.getElementById('contenedor-corazones');
+            const corazon = document.createElement('div');
+            corazon.classList.add('corazon');
+            corazon.innerHTML = '&#10084;';
+            corazon.style.left = Math.random() * 100 + 'vw';
+            const tamano = Math.random() * 20 + 12; 
+            corazon.style.fontSize = tamano + 'px';
+            const duracion = Math.random() * 3 + 4; 
+            corazon.style.animationDuration = duracion + 's';
+            const colores = ['#ff4d6d', '#ff758f', '#ffb3c1', '#c06c84'];
+            corazon.style.color = colores[Math.floor(Math.random() * colores.length)];
+            contenedor.appendChild(corazon);
+            setTimeout(() => { corazon.remove(); }, duracion * 1000);
+        }
+    </script>
+</body>
+</html>
